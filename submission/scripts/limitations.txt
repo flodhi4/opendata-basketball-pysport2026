@@ -1,0 +1,141 @@
+CLOSEOUT GAP CONTROL: LIMITATIONS AND NULL RESULTS
+===================================================
+Ideas that were tested and found little or nothing with 10 games of tracking (512 three-point closeouts).
+The code was removed to keep the repo lean; each entry gives enough detail to rebuild the test later.
+All validation is leave-one-game-out (fit on 9 games, predict the 10th) unless stated otherwise.
+
+Reference: final decision models (gap x closing speed + approach angle + corner + ballhandler forward speed
++ shooting/driving tendency) score AUC 0.794 (shot) and 0.738 (drive).
+
+
+1. EXTRA CONTEXT FEATURES IN THE DECISION MODELS
+-------------------------------------------------
+Each group was added to the final models. None improved held-out AUC.
+
+  Feature group                                       Shot AUC   Drive AUC
+  Final models                                        0.794      0.738
+  + shot clock at the catch (<= 4 s "grenade" flag)   0.793      0.736
+  + drive cone (open share of a 30 deg cone to the    0.793      0.732
+    rim, all defenders and help only)
+  + defensive shape (help defenders in the key,       0.792      0.740
+    help distance to the rim)
+  + offensive spacing (teammates beyond the arc,      0.790      0.731
+    in the key, convex hull area)
+  + passing lanes (teammates with no defender         0.794      0.735
+    within 3 ft of the passing line)
+  Drive cone instead of approach angle                0.772      0.713
+
+Notes
+- Shot clock: late-clock catches are shot slightly more often (52% vs 46%, n = 56), not enough to help the model.
+- Drive cone: each defender in front of the ballhandler casts an angular shadow of asin(3 ft / distance); the open
+  share is the part of the +-15 deg cone not covered. About a third of its variation is explained by gap, speed,
+  angle and corner (R^2 ~ 0.33), so it largely repeats what the closeout geometry already says.
+- Shooting/driving efficiency (shrunk 3P%, points per drive) also adds nothing over tendency (kept in the AUC table).
+- Revisit with: more games; features measured during the drive (help rotation timing) rather than at the catch.
+
+
+2. COURT REGION x APPROACH ANGLE
+---------------------------------
+- Replacing the corner flag with region (corner / wing / top), with or without a region x angle interaction,
+  made the models slightly worse: AUC 0.789 (shot) / 0.727 (drive) for region x angle.
+- The angle effect is the same everywhere (interaction p > 0.7). Region shifts the level of drives conceded
+  (corner 16% vs wing 25%), not how the angle works.
+- Kept: the corner flag, and the corner-baseline finding (only 38% of corner drives go baseline vs 60% from the wing,
+  interaction p = 0.02).
+
+
+3. BLOWBYS (BEATEN OFF THE DRIBBLE)
+------------------------------------
+- Only 12 blowbys in 512 closeouts.
+- Closing speed raises the blowby odds by ~13% per ft/s (OR 1.13; p = 0.019 with game-clustered errors, p = 0.16
+  with plain errors). Too few events to trust.
+- Once a drive happens, longer closeouts were more often blowbys (same small-sample caveat).
+- Revisit with: a full season of tracking.
+
+
+4. FORCING DRIVES TO THE WEAK SIDE
+-----------------------------------
+- Strong side = the direction a player drives more often over the season (drive_left_rate / drive_right_rate from
+  the drive aggregates, shrunk toward the league share with 20 drives of prior).
+- Shading the strong side at the catch (signed approach angle) does not push drives to the weak side (p = 0.31).
+- Season left/right preferences are mild (32% to 64% right after shrinkage), so there is little to exploit.
+- Revisit with: handedness, or direction measured on closeout drives only.
+
+
+5. WHAT A CONCEDED DRIVE (OR PASS) IS WORTH, PREDICTED AT THE CATCH
+---------------------------------------------------------------------
+- Make-free value of a drive = shotQuality of the next shot in the chance (x 2 or 3) + free throws x league FT%.
+  Drives link to shots by touchId (driver's own shot) and chanceId (kick-outs).
+- Average values: shot 1.13, drive 0.85, pass/other 0.77 make-free points. These averages ARE used in
+  closeout-player-value.ipynb.
+- How the drive ends matters (rim attempt 1.07, kick-out 0.87, pull-up 0.62, turnover/stoppage 0), but nothing
+  known at the catch predicts it:
+    closeout only (gap, speed, angle)        R^2 0.020, held-out R^2 -0.06
+    + ballhandler and location               R^2 0.028, held-out R^2 -0.12
+    + help defense (cone, nearest help, key) R^2 0.052, held-out R^2 -0.20
+- Pass/other value is not predictable either (held-out r <= 0.08 with passing lanes, help, spacing).
+- Consequence: drives and passes enter the expected-points model at their league-average value.
+- Revisit with: more drives; features measured during the drive.
+
+
+6. SHOOTER-SPECIFIC RELEASE TIME IN THE SPEED WINDOW
+------------------------------------------------------
+- No release time in the season aggregates, so it came from the 341 catch-and-shoot threes in the tracking games,
+  shrunk toward the league median (0.80 s) with a prior of ~14 shots.
+- Release time barely differs between shooters (between-shooter share of variance 0.065); shrunk values range
+  0.74-0.88 s. Only 11 of 512 closeouts changed zone, and adding it to the decision models did not change AUC
+  (0.797 / 0.735).
+- The speed window now uses the league median release time.
+- Revisit with: a season of tracking, or a provider release-time aggregate.
+
+
+7. DEFENDER AND TEAM RANDOM EFFECTS (HIERARCHICAL MODEL)
+---------------------------------------------------------
+- Bayesian mixed logit (statsmodels BinomialBayesMixedGLM) with the final fixed effects plus random intercepts for
+  defender and team.
+- Held-out AUC did not improve: shot 0.794 -> 0.794, drive 0.736 -> 0.733. No defender's effect was
+  distinguishable from zero.
+- 142 of 157 defenders and 14 of 17 teams appear in only one game, so player, opponent and game are confounded.
+- Defenders explain under 10% of the variance in gap, speed, angle or expected points saved; teams under 1%.
+  Closing speed is the most player-specific habit; approach angle the most team-specific (scheme).
+- Revisit with: several games per defender. This is the right model to rate defenders once that data exists.
+
+
+8. MODEL CLASS AND EXPECTED-POINTS VARIANTS
+--------------------------------------------
+- XGBoost / gradient boosting for the decisions: AUC ~0.69, below the logistic models.
+- Gradient boosting directly on make-free points: held-out r 0.05 (logistic chain: 0.26).
+- Adding help, passing lanes or shot clock to the expected-points chain: r unchanged (0.256).
+- Squared gap term in the shot-quality model: r 0.258 vs 0.255, dropped for simplicity.
+- Actual chance points vs expected points: r 0.03; make/miss noise dominates at this sample size.
+- Full chance (make-free value of everything after the catch, incl. what drives and passes became): r 0.26 against a
+  ceiling of 0.39 for a perfect closeout model. Dropped from the notebook: it mostly measures play after the closeout.
+  Validation now uses the closeout outcome only (decision + own shot quality): out-of-sample R² 0.43.
+
+
+9. POINTS-SAVED MODELS AND GAP-CONTROL RANKINGS (closeout-shot-suppression.ipynb, earlier version)
+-----------------------------------------------------------------------------------------------
+Leave-one-game-out, gap at catch + closing speed + angle + shooter/spot controls:
+- Points saved against the open three (scored closeouts, OLS): R² 0.12 vs the league average.
+- shotQuality of closeout threes (OLS): R² 0.39; it was used only to value the three a passer gave up.
+- Takes the three on the catch (logit): AUC 0.78, log loss 0.571 vs 0.692.
+Replaced by measured closeout results followed one step down the sequence (open / contested three, pass under
+pressure, drive contained / beaten, and the first shot each led to). The rankings built on these models (gap-control points saved and
+suppression, shrunk by defender and team) were dropped with them; defender ICC was 0.08-0.11.
+
+10. PREDICTING THE DRIVE OUTCOME FROM THE CLOSEOUT
+--------------------------------------------------
+Leave-one-game-out, logistic on gap at catch + closing speed + angle (log loss, model vs base rate):
+- Contained, out of all drives (104): 0.701 vs 0.705, AUC 0.56; no effect significant.
+- Broke down, out of beaten drives (57): 0.761 vs 0.715 (worse than the base rate), AUC 0.34.
+Containment and whether help bails out a beaten closer are decided after the catch (footwork, the driver, the help).
+These outcomes are reported as measured shares only.
+- Not tried yet: the same with drive-time tracking (the closer's hip angle and speed at the first dribble).
+
+
+11. SAMPLE SIZE (APPLIES TO EVERYTHING)
+---------------------------------------
+- 10 games, 512 closeouts, most defenders and ballhandlers seen 2-5 times.
+- Defender expected points saved: ICC 0.08, so ~27 closeouts per defender are needed for a reliability of 0.7.
+- Team-level closeout metrics show almost no team signal yet (see the reliability table in the summary notebook).
+- Rankings in the notebooks are demos of the method, not reliable ratings.
