@@ -17,9 +17,9 @@ venv/
 # Project-specific
 archive/
 notebooks/exploratory/
-data/
-scripts/
-results/
+/data/
+/scripts/
+/results/
 
 .agents/
 
