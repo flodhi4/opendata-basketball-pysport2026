@@ -3,7 +3,7 @@
 Team defense in basketball is a game of choosing your battles, as defenses may surrender a "good" shot to prevent giving up a "great" one. In many cases, defenders have to take risks to prevent the offense from getting what they want. As a result, defenders sometimes provide help defense to support a teammate in trouble, leaving their own assignment open temporarily. Then, when the ball magically finds its way to the wide-open player, defenders scramble to get back, otherwise known as a “closeout”. On the closeout, the defender is making an active decision on how aggressive to be, once again choosing their battles.
 
 <p align="center">
-  <img src="results/closeout_three_factors.png" alt="Three factors at the time of the catch: gap, closing speed, and approach angle" width="550">
+  <img src="submission/results/closeout_three_factors.png" alt="Three factors at the time of the catch: gap, closing speed, and approach angle" width="550">
 </p>
 
 A passive closeout risks surrendering a shot, while an aggressive closeout risks falling out of position and left unable to contain a drive. They may also choose to stay in between to balance the cost. In hockey, this is known as “gap control” and is commonly taught to defenders who are skating backwards while trying to contain an offensive player skating forward, as closing the gap too early or late has greater implications. The same concept applies to basketball, where closeout defenders must be quick enough to contest shots, but remain in enough control to switch their momentum and contain drives to the rim.
@@ -50,7 +50,7 @@ While the low gaps show the lowest xPTS allowed marks, one could argue that mid 
 What is most interesting is that just by looking at speed and gap, ignoring all other attributes (shooting/driving talent, team structures, etc.), we can clearly differentiate ballhandler decisions.
 
 <p align="center">
-  <img src="results/closeout_gap_speed_donuts_percentiles.png" alt="Closeout outcomes by gap and speed percentile groups" width="700">
+  <img src="submission/results/closeout_gap_speed_donuts_percentiles.png" alt="Closeout outcomes by gap and speed percentile groups" width="700">
 </p>
 
 ## Closeout Trickle-Down Effects
