@@ -66,8 +66,7 @@ Notes
 ---------------------------------------------------------------------
 - Make-free value of a drive = shotQuality of the next shot in the chance (x 2 or 3) + free throws x league FT%.
   Drives link to shots by touchId (driver's own shot) and chanceId (kick-outs).
-- Average values: shot 1.13, drive 0.85, pass/other 0.77 make-free points. These averages ARE used in
-  closeout-player-value.ipynb.
+- Average values: shot 1.13, drive 0.85, pass/other 0.77 make-free points.
 - How the drive ends matters (rim attempt 1.07, kick-out 0.87, pull-up 0.62, turnover/stoppage 0), but nothing
   known at the catch predicts it:
     closeout only (gap, speed, angle)        R^2 0.020, held-out R^2 -0.06
@@ -85,7 +84,6 @@ Notes
 - Release time barely differs between shooters (between-shooter share of variance 0.065); shrunk values range
   0.74-0.88 s. Only 11 of 512 closeouts changed zone, and adding it to the decision models did not change AUC
   (0.797 / 0.735).
-- The speed window now uses the league median release time.
 - Revisit with: a season of tracking, or a provider release-time aggregate.
 
 
@@ -138,4 +136,4 @@ These outcomes are reported as measured shares only.
 - 10 games, 512 closeouts, most defenders and ballhandlers seen 2-5 times.
 - Defender expected points saved: ICC 0.08, so ~27 closeouts per defender are needed for a reliability of 0.7.
 - Team-level closeout metrics show almost no team signal yet (see the reliability table in the summary notebook).
-- Rankings in the notebooks are demos of the method, not reliable ratings.
+- No team or defender rankings are shown for that reason.

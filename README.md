@@ -1,14 +1,15 @@
 ## Introduction
 
-Off-ball actions, defensive switches, and interdependency between players make it challenging to isolate an individual defender’s impact on ball-handler decisions. This challenge is heightened because offenses are trying to draw help- or weak-side defenders to create shot opportunities, while both offense and defense are playing a game of “pick your poison” and must sacrifice something to get closer to their desired outcome. When defenders scramble to recover after their matchup gets a wide-open pass on the perimeter, it is called a “closeout”. If a defender is too passive on a closeout, they risk surrendering a wide-open shot. Whereas if a defender closes out too aggressively, they may be able to contest the 3PT shot or force the offensive player to pass or dribble, but they also risk getting beat off the drive.
-
-This is an example of picking your poison, deciding to surrender a shot, a drive, or try to stay in between to balance the cost. In hockey, this is known as “gap control” and is commonly taught to defenders who are skating backwards while trying to contain an offensive player skating forward. The same concept applies to basketball, where closeout defenders must be quick enough to contest shots, but remain in enough control to switch their momentum and contain drives to the rim.
-
-In this research, we adapt the concept of gap control and apply it to closeouts in basketball. We analyze the relationship between gaps, speeds, and closeout decisions, then discuss how this concept can help coaches and analysts assess individual closeout tendencies and broader implications on team defense.
+Team defense in basketball is a game of choosing your battles, as defenses may surrender a "good" shot to prevent giving up a "great" one. In many cases, defenders have to take risks to prevent the offense from getting what they want. As a result, defenders sometimes provide help defense to support a teammate in trouble, leaving their own assignment open temporarily. Then, when the ball magically finds its way to the wide-open player, defenders scramble to get back, otherwise known as a “closeout”. On the closeout, the defender is making an active decision on how aggressive to be, once again choosing their battles.
 
 <p align="center">
   <img src="results/closeout_three_factors.png" alt="Three factors at the time of the catch: gap, closing speed, and approach angle" width="550">
 </p>
+
+A passive closeout risks surrendering a shot, while an aggressive closeout risks falling out of position and left unable to contain a drive. They may also choose to stay in between to balance the cost. In hockey, this is known as “gap control” and is commonly taught to defenders who are skating backwards while trying to contain an offensive player skating forward, as closing the gap too early or late has greater implications. The same concept applies to basketball, where closeout defenders must be quick enough to contest shots, but remain in enough control to switch their momentum and contain drives to the rim.
+
+In this research, we adapt the concept of gap control to closeouts in basketball. We analyze the relationship between gaps, speeds, and closeout decisions, then discuss how this can help coaches/analysts assess individual tendencies and broader effects on team defense.
+
 
 ## Data / How to Run
 
@@ -54,7 +55,7 @@ What is most interesting is that just by looking at speed and gap, ignoring all 
 
 ## Closeout Trickle-Down Effects
 
-(See demo video). An individual defender may  “succeed” in chasing a shooter off the line. But if they get beat off the dribble, often another defender helps and the defense rotates, possibly creating an open shot somewhere else. Using our concept, we can score closeouts by aggression, then control for the situation and assess how the rest of the defense responds. We suspect that there are instances of reckless defenders being bailed out by strong help defense, and the opposite may exist as well, but these relationships are difficult to track in public analytics.
+(See demo video). An individual defender may  “succeed” in chasing a shooter off the line. But if they get beat off the dribble, often another defender helps and the defense rotates, possibly creating an open shot somewhere else. Using our concept, we can score closeouts by aggression, then control for the situation and assess how the rest of the defense responds. We suspect that there are instances of reckless defenders being bailed out by strong help defense, and the opposite may exist as well, and these relationships are traditionally difficult to track in public analytics.
 
 ## Modelling Limitations
 
