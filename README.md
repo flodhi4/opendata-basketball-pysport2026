@@ -1,99 +1,73 @@
-# SkillCorner Open Data — Basketball
+## Introduction
 
-## About this repo
+([See demo video](https://drive.google.com/file/d/1KFM76RNH2P-kyV8234663ASHHCDNZjyH/view?usp=drive_link)).
 
-### Description
 
-This repo contains broadcast tracking data collected by [SkillCorner](https://skillcorner.com) for 10 games of the Spanish Liga ACB 2025-2026 season, the derived Dynamic Events (Game Intelligence) for those same games, and season-level offensive aggregates (shots, drives, picks) for 293 ACB 2025-2026 games.
+Team defense in basketball is a game of choosing your battles, as defenses may surrender a "good" shot to prevent giving up a "great" one. In many cases, defenders have to take risks to prevent the offense from getting what they want. As a result, defenders sometimes provide help defense to support a teammate in trouble, leaving their own assignment open temporarily. Then, when the ball magically finds its way to the wide-open player, defenders scramble to get back, otherwise known as a “closeout”. On the closeout, the defender is making an active decision on how aggressive to be, once again choosing their battles.
 
-Broadcast tracking data is tracking data collected through computer vision and machine learning out of the broadcast video, with no on-court hardware and no dependency on a venue's own camera system.
+<p align="center">
+  <img src="submission/results/closeout_three_factors.png" alt="Three factors at the time of the catch: gap, closing speed, and approach angle" width="550">
+</p>
 
-### Motivation
+A passive closeout risks surrendering a shot, while an aggressive closeout risks falling out of position and left unable to contain a drive. They may also choose to stay in between to balance the cost. In hockey, this is known as “gap control” and is commonly taught to defenders who are skating backwards while trying to contain an offensive player skating forward, as closing the gap too early or late has greater implications. The same concept applies to basketball, where closeout defenders must be quick enough to contest shots, but remain in enough control to switch their momentum and contain drives to the rim.
 
-This data is open sourced to:
-* Provide access to basketball tracking data to researchers and the sports analytics community.
-* Increase awareness of broadcast tracking data and how it can benefit clubs, media and the betting industry.
-* Allow SkillCorner prospects to access data easily, parse our data format and get started building on top of it.
-* Offer two entry points: full-season aggregates for quick analysis, and raw tracking plus events for those who want to build from the ground up.
+In this research, we adapt the concept of gap control to closeouts in basketball. We analyze the relationship between gaps, speeds, and closeout decisions, then discuss how this can help coaches/analysts assess individual tendencies and broader effects on team defense.
 
-If you use the data, we kindly ask that you credit SkillCorner and notify us on [Twitter](https://twitter.com/skillcorner) so we can follow the work being done with it.
 
-## Documentation
+## Data / How to Run
 
-Start with the [primer](docs/PRIMER.md) for an overview of what this data is, the coordinate system, units, frame rate and clock conventions, and how the aggregates are computed. Field-by-field reference for every table lives in [`docs/data_dictionary/`](docs/data_dictionary/README.md); the aggregate CSV columns are documented separately in [`docs/aggregates_columns.md`](docs/aggregates_columns.md).
+SkillCorner Open Data. ACB 2025-26 tracking data and Dynamic Events for 10 games, plus season shot and drive aggregates. Data is not included in this repo.
 
-There are no tutorial notebooks in this repo — the primer and data dictionary are written to be read directly by both analysts and LLMs; most people will get further asking an LLM to work with the data using these docs as context than following a fixed notebook.
+Copy `data/` from https://github.com/SkillCorner/opendata-basketball, and paste into `submission/`. You should have:
 
-### Data Structure
+```
+submission/
+|------/data
+|------/scripts
+|------/results
+|------/docs
+```
 
-The `data` directory contains:
+From `submission/scripts` run `uv sync`
 
-* `aggregates/` — three CSVs with season-level, offense-only aggregated Dynamic Events for 293 of the 327 games of ACB 2025-2026 (regular season and playoffs); the missing games are mostly the playoffs plus a few regular-season fixtures:
-  * `acb_shotsaggregates_20252026.csv`
-  * `acb_drivesaggregates_20252026.csv`
-  * `acb_picksaggregates_20252026.csv`
-  * See [`docs/aggregates_columns.md`](docs/aggregates_columns.md) for the full column reference.
-* `player_id_aliases.csv` — maps the few duplicate `player_id` values to one canonical id per player (see [Known data issues](#known-data-issues)).
-* `matches/` — one folder per game (named with its `gameId`), for the 10 sample games. Each folder has exactly three files:
-  * `{gameId}_game_data.json` — game metadata and both team rosters. See [`docs/data_dictionary/game_data.md`](docs/data_dictionary/game_data.md).
-  * `{gameId}_dynamic_events.json` — a single JSON object with one array per event family (chances, possessions, shots, picks, drives, passes, touches, dribbles, free_throws, fouls, rebounds, turnovers, timeouts, isolations, handoffs, posts, off_ball_screens, closeouts, chance_players, matchups — see the exact key names in [`docs/data_dictionary/README.md`](docs/data_dictionary/README.md)). Every record carries `id`, `gameId`, `season`, `period` and the `chanceId`/`possessionId` it belongs to, so the file is a relational bundle you can load and join in one pass.
-  * `{gameId}_tracking_data.jsonl.gz` — gzip-compressed JSON Lines, one video frame per line at 25 fps (player and ball positions). Roughly 30-46 MB per game. Tracked with Git LFS. Decompress with `gzip -d {gameId}_tracking_data.jsonl.gz`, or read directly without decompressing first: `pandas.read_json("{gameId}_tracking_data.jsonl.gz", lines=True, compression="gzip")`. See [`docs/data_dictionary/tracking_data.md`](docs/data_dictionary/tracking_data.md) for the frame schema.
+Run the notebooks in this order:
 
-The 10 sample games (ACB 2025-2026):
+1. `aggregate-shots`
+2. `aggregate-drives`
+3. `aggregate-players`
+4. `closeout-tracking-features`
+5. `closeout-talent-adjusted`
+6. `closeout-shot-suppression`
+7. `closeout-gap-control-summary`.
 
-| gameId | Date | Home | Away | Score |
-|---|---|---|---|---|
-| 114243 | 2025-10-11 | BAXI Manresa | Coviran Granada | 83-68 |
-| 114234 | 2025-10-18 | Casademont Zaragoza | Leche Rio Breogan | 84-88 |
-| 114169 | 2025-12-14 | CB UCAM Murcia | Club Joventut Badalona | 80-77 |
-| 114099 | 2026-01-31 | Basquet Girona | San Pablo Burgos | 77-71 |
-| 114086 | 2026-02-08 | Dreamland Gran Canaria | Bitci Baskonia | 75-97 |
-| 178442 | 2026-03-21 | BC MoraBanc Andorra | Bilbao Basket | 98-102 |
-| 179612 | 2026-04-12 | Malaga | Valencia BC | 89-96 |
-| 184439 | 2026-04-19 | Real Madrid | Lenovo Tenerife | 90-95 |
-| 188630 | 2026-05-03 | BC Barcelona | Dreamland Gran Canaria | 91-69 |
-| 191313 | 2026-05-29 | Leche Rio Breogan | Casademont Zaragoza | 94-95 |
+## Expected Points
 
-See `data/matches.json` for the same list as structured data (team ids, `competition_id`/`competition_edition_id`/`season_id`, final scores). Its `date_time` is the official ACB scheduled tip-off in UTC, and matches the `date` field inside each `{gameId}_game_data.json`; tracking may start slightly before or after that instant.
+In the next section, we compute expected points per shot using the Shot Quality provided in the event data. Example: if there were 10 closeouts where 8 led to a shot (e.g. shot by the ball handler, or an assist opportunity), xPTS against would be taken as the sum of (shot quality) x (points value) of all 8 shot attempts.
 
-### 📍 Tracking Data
+## Closeout Speed & Gap Relationship
 
-Player and ball positions at 25 frames per second, in feet, origin at the center of the court. See [`docs/data_dictionary/tracking_data.md`](docs/data_dictionary/tracking_data.md) for the full field list and [`docs/PRIMER.md`](docs/PRIMER.md#coordinate-system-and-units) for the coordinate system.
+Naturally, speed and gap are correlated (r=0.44), as defenders need to close faster to cover wider gaps. The matrix below segments low/mid/high gap and speed groups. Gap is computed when the ball handler touches the ball, while speed is averaged over the closeout. As gap increases, we expect to concede more points as well. This is highlighted by the large blue sections in the third row, indicating a high frequency of open shots allowed. In high gaps, we see that as speed increases, the frequency of contested shots also increases. In low gaps we see higher frequencies of drives, and as speed increases, defenders are beaten inside more often, thus showing the risks of reckless closeouts. In mid gaps, we see a high proportion of contested shots, but as speed increases defenders are still getting beat off the dribble.
 
-### ⚡ Dynamic Events (Game Intelligence)
+While the low gaps show the lowest xPTS allowed marks, one could argue that mid gaps show “better” process, as some may prefer to surrender contested shots than drives inside. This is explored more later.
 
-Every touch, pass, dribble, shot, foul, rebound, turnover, timeout, and named action (pick-and-roll, hand-off, off-ball screen, drive, isolation, post-up, closeout) SkillCorner's Game Intelligence models detect from the tracking data, each carrying both play-by-play facts (who, what, outcome) and tracking-derived context (defender identity and distance, coverage type, exact location) that a manually scored feed does not have. See [`docs/data_dictionary/README.md`](docs/data_dictionary/README.md) for the full event catalog, how the tables join, and which columns carry tracking context.
+What is most interesting is that just by looking at speed and gap, ignoring all other attributes (shooting/driving talent, team structures, etc.), we can clearly differentiate ballhandler decisions.
 
-### 📊 Season Aggregates (Shots, Drives, Picks)
+<p align="center">
+  <img src="submission/results/closeout_gap_speed_donuts_percentiles.png" alt="Closeout outcomes by gap and speed percentile groups" width="700">
+</p>
 
-Player-season, offense-only roll-ups of the shot, drive and pick events across 293 ACB 2025-2026 games, pivoted by court zone, contest level, shot type, defensive coverage and more. See [`docs/aggregates_columns.md`](docs/aggregates_columns.md) for the full column reference and [`docs/PRIMER.md`](docs/PRIMER.md#how-the-season-aggregates-are-computed) for how they're built.
+## Closeout Trickle-Down Effects
 
-## ⚠️ Limitations
+(See demo video). An individual defender may  “succeed” in chasing a shooter off the line. But if they get beat off the dribble, often another defender helps and the defense rotates, possibly creating an open shot somewhere else. Using our concept, we can score closeouts by aggression, then control for the situation and assess how the rest of the defense responds. We suspect that there are instances of reckless defenders being bailed out by strong help defense, and the opposite may exist as well, and these relationships are traditionally difficult to track in public analytics.
 
-TRACKING
-* ~76-83% of player positions per game are directly detected on screen (`isDetected`); the remainder are extrapolated. Mean `predError` across all positions is ~1.5-1.9 ft per game (95th percentile ~4.9-6.3 ft); extrapolated positions alone average ~4.4-5.2 ft.
-* Some speed or acceleration smoothing and control should be applied to the raw tracking data before use.
+## Modelling Limitations
 
-AGGREGATES
-* The season aggregates are offense-only; there is no defensive-side data in this release.
-* 293 of the 327 games of the 2025-2026 season (regular season and playoffs) are included; the missing games are mostly the playoffs plus a few regular-season fixtures. The 10 sample games are part of those 293, but the aggregates cannot be reproduced from the 10 per-game event files alone.
-* Rows are per player-team-season; traded players also get a season-total row (`team_name` = "total"). See [`docs/aggregates_columns.md`](docs/aggregates_columns.md).
+We trained two logistic regression models, one each to model P(shot attempt) and  P(drive), using gap, closing speed, closeout angle, ball handler speed, and season-aggregated shooting/driving tendencies. Based on leave-one-game-out AUC, the models scored 0.79, and 0.74, respectively. This shows the predictive potential of gap control metrics, however with limited data we could not effectively train a model to predict the expected scoring value of each closeout. This would be a future extension with larger samples. With more data, we can account for team and player random effects in a mixed effects model and use it to score each defender on their closeouts.
 
-### Known data issues
+## Gap Control Implications on Public Research
 
-Short version; details in [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md).
+While closeout decisions are made on the fly, they aren’t necessarily made in a vacuum as teams devise gameplans for these situations, and defenders know who they are closing out on. Currently, public defensive metrics are largely based on primary matchups, and overall impact (e.g. RAPM, WOWY) models. In recent years, the NBA has begun introducing metrics such as BlowBy%, indicating how often a defender gets beat off the dribble. Although this provides more specific insight than RAPM-based metrics, it still does not tell the whole story. By studying gap control, we can break down sequences by pre- and post-closeout actions to identify points of weakness. This would allow us to separate on-ball defense from closeout defense.
 
-* A few players carry two `player_id` values across the season. Use `data/player_id_aliases.csv` to merge them.
-* Compute team scores from `shots` and `free_throws`, not from `chances.ptsScored`.
-* `shots` includes fouled misses (not counted as attempts in box scores); picks aggregates count direct picks only.
-* Some event fields are noisy (e.g. `passes.toReceiverId` holds the intercepting defender). Scores are unaffected.
+## Extensions
 
-## 🏗️ Repository Structure & Contributing
-
-* **`data/`**: strictly for datasets. `data/matches/` for raw per-game tracking and event data, `data/aggregates/` for the season-level aggregate CSVs.
-* **`docs/`**: the primer, the data dictionary, and the aggregate column reference.
-
-## Contact us
-
-* If you have feedback or research you'd like to conduct with this data, reach us on [our website](https://skillcorner.com/#contact-section) or on [Twitter](https://twitter.com/skillcorner).
-* If you're interested in our product and want commercial information, contact us on [our website](https://skillcorner.com/#contact-section).
+Gap control can also be extended to other areas of defense. Particularly, drop coverages in pick and rolls are exactly this; teams are making the active decision to keep a gap between the defender and the ball handler coming off a screen. With gap control, we can identify instances of players too tight or too deep in the drop.
