@@ -1,5 +1,8 @@
 ## Introduction
 
+([See demo video](https://drive.google.com/file/d/1KFM76RNH2P-kyV8234663ASHHCDNZjyH/view?usp=drive_link)).
+
+
 Team defense in basketball is a game of choosing your battles, as defenses may surrender a "good" shot to prevent giving up a "great" one. In many cases, defenders have to take risks to prevent the offense from getting what they want. As a result, defenders sometimes provide help defense to support a teammate in trouble, leaving their own assignment open temporarily. Then, when the ball magically finds its way to the wide-open player, defenders scramble to get back, otherwise known as a “closeout”. On the closeout, the defender is making an active decision on how aggressive to be, once again choosing their battles.
 
 <p align="center">
